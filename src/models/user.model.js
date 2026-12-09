@@ -82,3 +82,4 @@ process.env.REFRESH_TOKEN_SECRET,
 }
 
 export const User = mongoose.model("User",userSchema);
+//this "User" can directly contact with database
