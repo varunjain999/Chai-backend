@@ -4,6 +4,22 @@ import {User} from "../models/user.model.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js";
 
+const generateAccessAndRefreshToken = async(userId)=>{
+    try{
+       const user = await User.findOne(userId)
+       const accessToken = user.generateAccessToken()
+       const refreshToken = user.generateRefreshToken()
+
+       user.refreshToken=refreshToken
+       await user.save({validateBeforeSave : false})
+        //if not validateBeforeSave, to wo sab maangega,like password required true kr rakha hai schema mei,to wo sab mangega save krne pr
+    
+       return {accessToken,refreshToken}
+
+    }catch(error){
+        throw new ApiError(500,"something went wrong while genereating refresh and access token")
+    }
+}
 
 const registerUser = asyncHandler(async(req,res)=>{
     //1)take input from frontend
@@ -81,6 +97,92 @@ const registerUser = asyncHandler(async(req,res)=>{
     )
 })
 
+const loginUser = asyncHandler(async(req,res)=>{
+    //input user details
+    const {email,username,password}= req.body
+    if(!email || !username){
+        throw new ApiError(400,"username or password is required")
+    }
+
+    //check if exists or not
+    
+        const user = await User.findOne({
+            $or: [{username},{email}]
+        })
+            
+        if(!user){
+            throw new ApiError(404,"user does not exist")
+        }
+        
+        
+    
+    //check details/password
+        const isPasswordValid = await user.isPasswordCorrect(password)
+
+        if(!isPasswordValid){
+            throw new ApiError(401,"incorrect password")
+        }
+    
+    //generate tokens
+        const {accessToken,refreshToken} = await generateAccessAndRefreshToken(user._id)
+
+        //now hamare pass user purana wala hai jisme token nhi hai,so either we can update user,or we call call findOne query firse if not expensive
+
+        const loggedInUser =await User.findById(user._id).select(
+            "-password -refreshToken"
+        )
+
+        
+    //send cookies
+
+    const options = {
+        httpOnly: true,
+        secure : true
+    } //now can be modified by the backend only
+
+    return res.status(200)
+        .cookie("accessToken",accessToken,options)
+        .cookie("refreshToken",refreshToken,options)
+        .json(
+            new ApiResponse(
+            200,
+            {
+                user: loggedInUser,
+                accessToken,
+                refreshToken
+            },
+            "User logged in Successfully"
+    )
+        )
+
+    
+})
+
+
+const logoutUser = asyncHandler(async(req,res)=>{
+        //now, logout krne ke liye user find kaise kre...firse username email etc to nhi dalwa sakte user.findOne krne ke liye
+        //ek middleware chala diya iske pehele, to usme req.user mei mene poori id daldi thi jwt se extract krke(check auth.middleware)
+
+        await User.findByIdAndUpdate(
+            req.used._id,
+            {
+                $set: {refreshToken: undefined}
+            },
+            {
+                new: true //updated value milegi return krne pr
+            }
+        )
+
+        const options = {
+            httpOnly: true,
+            secure: true
+        }
+
+        return res.status(200).clearCookie("accessToken",options).clearCookie("refreshToken",options).json(new ApiResponse(200,{},"user logged out"))
+})
+
 export {
     registerUser,
+    loginUser,
+    logoutUser
 }
