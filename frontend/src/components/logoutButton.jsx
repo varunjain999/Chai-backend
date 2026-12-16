@@ -12,6 +12,7 @@ function Logout(){
         try{
             const response = await logoutUser()
             console.log(response?.data)
+            
             setMessage("user logged out succesfully!")
             navigate('/login')
         }catch(err){

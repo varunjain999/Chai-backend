@@ -1,7 +1,10 @@
 import { useState } from "react"
 import { loginUser } from "../api/auth.js"
 import {useNavigate} from "react-router-dom"
+import {useAuth} from "../context/authContext.jsx"
+
 function LoginForm(){
+        const fetchUser = useAuth()
         const navigate= useNavigate()
         const [message,setMessage]= useState("")
         const [loading, setLoading]= useState(false)  
@@ -20,13 +23,15 @@ function LoginForm(){
 
             try{
                 const response = await loginUser(credentials)
-                console.log(message , response)
-                e.target.reset()
-
+                console.log("Logged in:" , response.data)
+                const user = await fetchUser()
                 
+                if(user){
+                  e.target.reset()
+                  navigate("/home", {replace:true})
+  
+                }
                 
-                navigate("/home")
-
                
             }catch(err){
                 console.log(err)

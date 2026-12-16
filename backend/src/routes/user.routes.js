@@ -1,5 +1,5 @@
 import { Router } from "express"
-import {logoutUser,loginUser, registerUser, refreshAccessToken} from "../controllers/user.contoller.js"
+import {logoutUser,loginUser, registerUser, refreshAccessToken, getCurrentUser} from "../controllers/user.contoller.js"
 const router = Router()
 
 
@@ -24,5 +24,7 @@ router.route("/login").post(loginUser)
 
 router.route("/logout").post(verifyJWT,logoutUser)
 router.route("/refresh-token").post(refreshAccessToken)
+
+router.route('/current-user').get(verifyJWT,getCurrentUser)
 
 export default router
