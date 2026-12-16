@@ -1,6 +1,12 @@
+import Logout from "./logoutButton"
+
 function Home(){
     return (
-    <h1>home page</h1>
+    <main>
+        <Logout />
+        <h1>home page</h1>
+    </main>
+    
     )
 }
 

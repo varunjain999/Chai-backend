@@ -13,7 +13,7 @@ export const verifyJWT = asyncHandler(async(req,_,next)=>{ //jab response ki zar
     
         const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET)
         
-        const user = User.findById(decodedToken?._id).select(
+        const user = await User.findById(decodedToken?._id).select(
             "-password -refreshToken"
         )
     
