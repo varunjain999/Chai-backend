@@ -4,7 +4,7 @@ import {useNavigate} from "react-router-dom"
 import {useAuth} from "../context/authContext.jsx"
 
 function LoginForm(){
-        const fetchUser = useAuth()
+        const {fetchUser} = useAuth()
         const navigate= useNavigate()
         const [message,setMessage]= useState("")
         const [loading, setLoading]= useState(false)  
@@ -12,6 +12,7 @@ function LoginForm(){
     async function loginHandle(e){
             
             e.preventDefault()
+            setMessage("")
             const formdata = new FormData(e.target)
             const credentials = {
                 username: formdata.get("username"),

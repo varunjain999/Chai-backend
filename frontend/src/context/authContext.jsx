@@ -1,4 +1,5 @@
 import { createContext , useContext , useEffect, useState } from "react";
+import { getCurrentUser } from "../api/auth";
 
 const AuthContext= createContext()
 
@@ -29,7 +30,7 @@ export const AuthProvider=({children})=>{
 
     return (
         <AuthContext.Provider value={{
-            user,setUser,loading
+            user,setUser,loading,fetchUser
         }}>
             {children}
         </AuthContext.Provider>
