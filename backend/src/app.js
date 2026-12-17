@@ -17,10 +17,10 @@ app.use(cookieParser())
 //routes import
 import userRouter from "./routes/user.routes.js"
 import errorHandler from "./middlewares/errorHandler.middlleware.js"
-
+import postRouter from "./routes/post.routes.js"
 //routes decleration
 app.use("/api/v1/users", userRouter)
-
+app.use("/api/v1/post",postRouter)
 
 
 app.use(errorHandler) // m handling error using ApiError ,

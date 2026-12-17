@@ -33,7 +33,7 @@ const videoSchema= mongoose.Schema({
         
     },
     isPublished:{
-        type: boolean,
+        type: Boolean,
         default: true
         
     },

@@ -5,6 +5,7 @@ const router = Router()
 
 import {upload} from "../middlewares/multer.middleware.js"
 import { verifyJWT } from "../middlewares/auth.middleware.js"
+import { fetchCurrentUserPosts } from "../controllers/post.controller.js"
 
 router.route("/register").post(
     upload.fields([
@@ -26,5 +27,6 @@ router.route("/logout").post(verifyJWT,logoutUser)
 router.route("/refresh-token").post(refreshAccessToken)
 
 router.route('/current-user').get(verifyJWT,getCurrentUser)
+router.route('/me/posts').get(verifyJWT,fetchCurrentUserPosts)
 
 export default router
