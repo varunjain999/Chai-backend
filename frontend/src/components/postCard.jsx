@@ -1,7 +1,5 @@
 
 
-
-
 function PostCard({post}){
     
     return(
