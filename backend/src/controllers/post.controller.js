@@ -1,11 +1,11 @@
-import { ApiError } from "../utils/ApiError";
+import { ApiError } from "../utils/ApiError.js";
 import { Post } from "../models/post.model.js";
 
 const createPost=async (req,res,next)=>{
     
     try {
         const {content} = req.body
-        if(typeof content!==String && !content.trim()){
+        if(typeof content!=="string" || !content.trim()){
             throw new ApiError(400,"post content required")
         }
     
@@ -39,6 +39,7 @@ const createPost=async (req,res,next)=>{
                 message: "posts retrieved successfully!"
             })
     } catch (error) {
+        console.log("ERROR DURING FETCHING POSTS: ")
         return next(error)
     }
  }
@@ -64,5 +65,6 @@ const fetchAllPosts = async (req,res,next)=>{
 
  export {
     createPost,
-    fetchCurrentUserPosts
+    fetchCurrentUserPosts,
+    fetchAllPosts
  }

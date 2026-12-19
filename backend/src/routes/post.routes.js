@@ -1,10 +1,12 @@
 import { Router } from "express";
-import { createPost } from "../controllers/post.controller";
+import { createPost, fetchAllPosts } from "../controllers/post.controller.js";
 const router = Router()
 
 
-import { verifyJWT } from "../middlewares/auth.middleware";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
 
-router.route('/').post(verifyJWT,createPost)
-router.route('/profile')
+router.route('/')
+        .post(verifyJWT,createPost)
+        .get(fetchAllPosts)
+
 export default router
